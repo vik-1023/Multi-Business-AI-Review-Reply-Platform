@@ -1,0 +1,12 @@
+**/.git
+**/.idea
+**/.vscode
+**/target
+**/node_modules
+**/bin
+**/*.log
+.env
+**/.env
+**/application-local.yml
+frontend/dist
+assets/
