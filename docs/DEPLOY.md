@@ -1,16 +1,31 @@
 # Deploy Guide — Review Reply AI Platform
 
-## 1. GitHub (source control)
+**Repo:** https://github.com/vik-1023/Multi-Business-AI-Review-Reply-Platform
 
-```powershell
-cd "c:\AiProject\Multi-Business AI Review Reply Platform"
-git init
+## 0. Rotate API keys (do this first if keys were shared)
+
+1. Open [Groq Console → API Keys](https://console.groq.com/keys)
+2. **Delete** any key that was pasted in chat or committed by mistake
+3. **Create API Key** → copy the new `gsk_...` value
+4. Put it only in local `.env` and `application-local.yml` (both are gitignored)
+5. Never paste API keys in GitHub issues, chat, or commits
+
+```env
+# .env (project root)
+AI_PROVIDER=groq
+GROQ_API_KEY=gsk_your_NEW_key_here
+JWT_SECRET=your-long-random-secret
+```
+
+---
+
+## 1. GitHub push
+
+```bash
 git add .
 git status   # verify .env and application-local.yml are NOT listed
-git commit -m "Initial commit: microservices review reply platform with Groq AI"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/review-reply-platform.git
-git push -u origin main
+git commit -m "Your message"
+git push origin master
 ```
 
 **Never commit:** `.env`, `application-local.yml`, or API keys.
@@ -65,14 +80,26 @@ docker compose down
 
 ### Option A — VPS (recommended for full microservices)
 
-Best for: DigitalOcean, Hetzner, AWS EC2, Azure VM.
+Best for: DigitalOcean, Hetzner, AWS EC2, Azure VM (Ubuntu 22.04, **4 GB RAM** minimum).
+
+**Quick deploy on VPS:**
+
+```bash
+git clone https://github.com/vik-1023/Multi-Business-AI-Review-Reply-Platform.git
+cd Multi-Business-AI-Review-Reply-Platform
+cp .env.example .env
+nano .env    # set GROQ_API_KEY and JWT_SECRET
+bash scripts/vps-deploy.sh
+```
+
+Or manual steps:
 
 1. Create Ubuntu 22.04 VM (4 GB RAM minimum)
-2. Install Docker + Docker Compose
-3. Clone repo: `git clone https://github.com/YOUR_USERNAME/review-reply-platform.git`
-4. Create `.env` with `GROQ_API_KEY` and strong `JWT_SECRET`
+2. Install Docker: `curl -fsSL https://get.docker.com | sudo sh`
+3. Clone repo (URL above)
+4. Create `.env` with `GROQ_API_KEY` and `JWT_SECRET`
 5. Run: `docker compose up --build -d`
-6. Open firewall ports **80** (frontend) and **2000** (API) — or put **nginx** reverse proxy + SSL in front
+6. Open firewall ports **3000** (frontend) and **2000** (API)
 
 **SSL (Let's Encrypt):** Use Caddy or nginx + certbot on the VPS pointing to `yourdomain.com` → frontend `:3000`.
 

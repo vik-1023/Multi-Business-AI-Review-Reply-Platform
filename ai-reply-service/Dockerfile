@@ -3,14 +3,19 @@ WORKDIR /app
 
 COPY pom.xml .
 COPY common-lib/pom.xml common-lib/
+COPY auth-service/pom.xml auth-service/
+COPY business-service/pom.xml business-service/
+COPY review-service/pom.xml review-service/
 COPY ai-reply-service/pom.xml ai-reply-service/
+COPY notification-service/pom.xml notification-service/
+COPY api-gateway/pom.xml api-gateway/
 
 RUN mvn dependency:go-offline -pl ai-reply-service -am -B
 
 COPY common-lib/src common-lib/src
 COPY ai-reply-service/src ai-reply-service/src
 
-RUN mvn package -pl ai-reply-service -am -DskipTests -B
+RUN mvn package -pl ai-reply-service -am -Dmaven.test.skip=true -B
 
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
